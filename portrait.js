@@ -20,7 +20,7 @@
     const bottom=$('h1').getBoundingClientRect().top-hero.getBoundingClientRect().top+$('h1').offsetHeight*.13;
     const side=Math.max(80,Math.min((bottom-top)/.56,width*1.59,height*1.14));
     const y0=bottom-side*.56;
-    const grid=phone?130:175;
+    const grid=phone?104:width<1050?138:175;
     const source=face.naturalWidth/grid;
     sample.width=sample.height=grid;step=side/grid;
     mask.drawImage(face,0,0,grid,grid);
@@ -89,7 +89,13 @@
   hero.addEventListener('pointercancel',release);
   hero.addEventListener('pointerup',release);
   window.addEventListener('scroll',release,{passive:true});
-  window.addEventListener('resize',resize);
+  let pendingResize;
+  const scheduleResize=()=>{
+    cancelAnimationFrame(pendingResize);
+    pendingResize=requestAnimationFrame(resize);
+  };
+  new ResizeObserver(scheduleResize).observe(hero);
+  new ResizeObserver(scheduleResize).observe($('.hero-type'));
   window.addEventListener('motionchange',release);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(hero);
   face.src='assets/portrait.png';
@@ -102,7 +108,7 @@
       if(window.offlinePortrait)face.src=window.offlinePortrait;
     }
     await Promise.all([face.decode(),document.fonts.ready]);
-    ready=true;start=performance.now()+($('.name-flight') ? 750 : 0);resize();
+    ready=true;start=performance.now()+($('.name-flight') ? 480 : 0);resize();
   }
   init().catch(()=>{
     screen.style.background='url(assets/portrait.png) center 55% / auto 72% no-repeat';

@@ -30,6 +30,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  const position=async id=>{await p.locator(id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));await p.waitForTimeout(200)};
  const check=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await check();
+ assert.equal(await p.locator('a[href="https://www.linkedin.com/in/sri-charan-resmai/"]').count(),2);
  await position('#about');await still('bio');
  await position('#service');await p.locator('.service button').first().click();await still('service');
  await p.locator('.service button').first().click();await p.waitForTimeout(540);
@@ -52,8 +53,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await position('#contact');await still('contact');
  await p.locator('#motion').click();assert(await p.locator('html.reduce').count());
  await position('#home');
- for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,568]]){
+ for(const [width,height] of [[1440,900],[1024,768],[960,720],[768,1024],[844,390],[667,375],[412,915],[390,844],[360,640],[320,568]]){
    await p.setViewportSize({width,height});await check();await still('v'+width,370);
+   const issues=await p.evaluate(()=>[...document.querySelectorAll('header nav>a,.hero-row a,.project .actions a,.paths a,.contact-info a,h1 span')].filter(el=>{
+     const r=el.getBoundingClientRect();
+     return r.left< -2||r.right>innerWidth+2||(el.closest('.hero-row')&&innerHeight>=350&&r.bottom>innerHeight+1);
+   }).map(el=>el.textContent));
+   assert.deepEqual(issues,[],width+'px '+issues.join(', '));
  }
  await p.setViewportSize({width:390,height:844});
  await p.locator('#menu').click();assert(await p.locator('#links').isVisible());
@@ -62,6 +68,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await position('#components');await still('phoneShelf');
  await position('#contact');await still('phoneContact');
  await p.locator('#motion').click();await position('#home');await still('phone',600);
+ await p.goto('https://portfolio.invalid/'+(process.argv.includes('--bundle')?'Sri-Charan-Portfolio.html':'')+'#case-SiteSync');
+ await p.locator('#reader[open]').waitFor({timeout:3000});
+ assert.equal(await p.locator('#reader-title').textContent(),'SiteSync');
+ await p.locator('#dismiss').click();
  assert.deepEqual(errors,[]);console.log('PASS');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

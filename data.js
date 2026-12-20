@@ -2,8 +2,8 @@
 const github = 'https://github.com/charan22-eng/';
 const repos = [
  ['replayable-log-pipeline','Replayable Log Pipeline','A parser bug can change the meaning of old logs. I kept the original bytes so analysts can compare parser versions and rebuild the search index. A 15-minute test reconciled 1,730,929 events between the archive and the index.','Rust · Kafka · OpenSearch · React'],
- ['SiteSync','SiteSync','Site supervisors write about progress in diaries and spreadsheets. SiteSync matches each update to a schedule activity and sends uncertain matches to a planner. In a test with 24 synthetic reports, it recovered 16 of 17 known links without recommending a wrong one.','Python · SQLite · Primavera P6'],
- ['Respro','Respro','Two pull requests can edit the same file and still merge cleanly. Respro runs a trial Git merge to identify actual conflicts. Reviewers can then inspect the changes and assign follow-up tasks from the same workspace.','Node.js · Git · PostgreSQL'],
+ ['SiteSync','SiteSync','I built SiteSync to turn field notes into schedule updates a planner can verify. Across 120 synthetic reports, it recommended 67 correct matches and sent 53 to review. None of the recommendations were wrong.','Python · SQLite · Primavera P6'],
+ ['Respro','Respro','I used trial Git merges to distinguish conflicts from edits to a shared file. In 100 historical Flask merge replays, a file-overlap check raised 11 false alarms. Respro correctly identified all 16 conflicts and 84 clean merges.','Node.js · Git · PostgreSQL'],
  ['Permission-Aware-Multi-Tenant-RAG','Permission-aware RAG','Two people can ask the same question and have different access rights. This retrieval service checks each passage before generation. In 36 test requests across three tenants, no unauthorized text reached the simulated generator.','FastAPI · Qdrant · SQLite'],
  ['Api-Failure-Prediction-System','API Latency Monitor','Flags unusual API response times from a stream of endpoint measurements.','Spring Boot · Kafka · Python · Isolation Forest'],
  ['Peer-to-Peer-Encrypted-File-Transfer','Peer/Link','Moves files between browsers with a relay fallback when direct connections fail.','WebRTC · WebSocket · Node.js'],
@@ -61,27 +61,27 @@ const studies = [
     ]
   },
   {
-    metric:'16 of 17 known matches recovered',
+    metric:'120 synthetic reports · 87% recall',
     flow:['Field diary','Extract update','Match activity','Planner review','P6 export'],
     built:'I mapped field observations to schedule activities and kept each source note attached. Planners can check uncertain suggestions and inspect the supporting evidence before export.',
-    test:'On 24 synthetic reports, SiteSync recovered 16 of 17 known links with zero incorrect recommendations. All seven ambiguous cases went to review.',
-    limit:'One known link was missed. A review queue protects the schedule from weak guesses, but it adds work for the planner. These results come from a small synthetic test.',
-    proof:'/blob/main/tests/test_p6_pilot.py',
+    test:'Across 120 synthetic cases, SiteSync recovered 67 of 77 known links and held all 43 cases that required review. Precision was 100% and recall was 87% on this set.',
+    limit:'Nine of the ten misses came from Hindi or mixed-language reports without an activity ID. Adding the ID raised accuracy on that slice from 3 of 12 to 12 of 12. A field pilot should make entering that ID easy.',
+    proof:'/blob/main/samples/evaluation_results.json',
     title:'When a field report should go back to a planner',
     lead:'“Testing started at 08:10” is a useful observation. On a schedule with dozens of testing activities, it is a risky instruction.',
     paragraphs:[
       'I separate extracting an observation from deciding where it belongs. The first step captures what happened and when. The second looks for evidence such as an activity ID, discipline and location. The original diary line stays available throughout.',
       'When two activities still fit, I send the note to a planner. That makes an unresolved match visible and gives the reviewer something concrete to check.',
-      'In a 24-report synthetic fixture, all seven ambiguous cases reached review. I also missed one known link. I would investigate that miss before lowering the confidence threshold, because a broader rule could introduce wrong updates elsewhere.'
+      'I expanded the original 24 reports to 120 synthetic cases. Of the 12 Hindi or mixed-language reports without an activity ID, only three matched. Including the ID resolved all 12. That gives me a concrete change to test in the field: put the activity picker next to the diary entry.'
     ]
   },
   {
-    metric:'Git merge checks · SQLite & PostgreSQL',
+    metric:'100 Flask merge replays · 11 false alarms avoided',
     flow:['Pull requests','Pin revisions','Trial merge','Review'],
     built:'I used trial Git merges to differentiate file overlap from reproducible conflicts. I invalidated comparisons when a peer revision changed or closed.',
-    test:'The test suite exercises the workflow with database checks for SQLite and PostgreSQL. The review interface keeps file overlap distinct from a conflict reproduced by Git.',
+    test:'In a sample of 100 Flask merge replays, 27 branch pairs touched the same file. Only 16 actually conflicted. Trial merges agreed with Git on every pair, including the 11 clean merges that file overlap flagged.',
     limit:'Trial merges take more work than comparing filenames. A clean textual merge can still change behavior, so tests and code review remain necessary.',
-    proof:'#verification',
+    proof:'/blob/main/docs/merge-benchmark.md',
     title:'Why two edits to the same file can merge cleanly',
     lead:'Two pull requests touch the same file. That is a useful reason to look closer, but it tells me very little about whether Git can merge them.',
     paragraphs:[
@@ -91,12 +91,12 @@ const studies = [
     ]
   },
   {
-    metric:'36 signed requests · 3 tenants',
+    metric:'0 unauthorized passages · 36 test requests',
     flow:['Signed request','Tenant scope','Qdrant','Access check','Generator'],
     built:'I scoped retrieval to signed tenant, user and role claims. I checked access before passing text to the generator and tested the returned IDs and generator input separately.',
     test:'Across 36 signed requests to a synthetic collection, no unauthorized passage reached the simulated generator. Six empty permission cases skipped generation.',
     limit:'Identical embeddings isolate permission behavior. This fixture cannot establish answer quality, relevance or production security.',
-    proof:'#readme',
+    proof:'#isolation-results',
     title:'Why I check the text sent to a RAG model',
     lead:'A response can show only allowed citations while the model has already seen a restricted passage. Checking the response alone misses that failure.',
     paragraphs:[

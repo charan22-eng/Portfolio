@@ -167,11 +167,11 @@ if(!reduced&&scrollY<20&&!location.hash){
   }
   $('#home').append(intro);
   const tl=gsap.timeline({defaults:{ease:'power4.out'},onComplete:()=>intro.remove()});
-  tl.from(intro.children,{yPercent:i=>i%2?145:-145,rotation:i=>i%2?-54:54,opacity:0,duration:.51,stagger:.035})
-    .to(intro.children,{yPercent:55,scale:.57,opacity:0,stagger:.022,duration:.27,ease:'power2.in'},.72)
-    .from('#portrait',{opacity:0,duration:.67},.8)
-    .from('h1 span',{xPercent:i=>i?85:-85,rotation:i=>i?16:-16,yPercent:35,opacity:0,duration:.87,stagger:.06},.89)
-    .from('.hero-row,header',{opacity:0,y:12,duration:.55,stagger:.07},1.04);
+  tl.from(intro.children,{yPercent:i=>i%2?145:-145,rotation:i=>i%2?-54:54,opacity:0,duration:.34,stagger:.025})
+    .to(intro.children,{yPercent:55,scale:.57,opacity:0,stagger:.022,duration:.27,ease:'power2.in'},.49)
+    .from('#portrait',{opacity:0,duration:.67},.52)
+    .from('h1 span',{xPercent:i=>i?85:-85,rotation:i=>i?16:-16,yPercent:35,opacity:0,duration:.87,stagger:.06},.56)
+    .from('.hero-row,header',{opacity:0,y:12,duration:.55,stagger:.07},.62);
   window.addEventListener('motionchange',()=>tl.progress(1),{once:true});
 }
 
@@ -181,6 +181,9 @@ reader.onclick=e=>{if(e.target===reader && (e.clientX<reader.getBoundingClientRe
 function readStudy(i,note=false){
   const study=studies[i], [slug,name,desc,tools]=repos[i];
   const [,action,url]=featured[i];
+  const hash='#'+(note?'note-':'case-')+slug;
+  if(location.hash!==hash)history.pushState({reading:true},'',hash);
+  document.title=(note?study.title:name)+' | Sri Charan Resmai';
   $('#kind').textContent=note?'Engineering notes':'Case study';
   $('#story').innerHTML=`<h2 id="reader-title">${note?study.title:name}</h2>
     <small>${tools}</small>
@@ -191,7 +194,13 @@ function readStudy(i,note=false){
       <h3>What the tests showed</h3><p>${study.test}</p>
       <h3>Trade-off</h3><p>${study.limit}</p>`}
     <div class="actions"><a class="pill light" href="${github+slug+study.proof}" ${external}>View evidence ↗</a>
-    <a class="pill" href="${url}" ${external}>${action} ↗</a></div>`;
+    <a class="pill" href="${url}" ${external}>${action} ↗</a>
+    <button class="pill" id="copy-study" aria-live="polite">Copy link</button></div>`;
+  $('#copy-study').onclick=async e=>{
+    const button=e.currentTarget, link=document.querySelector('link[rel=canonical]').href+hash;
+    try{await navigator.clipboard.writeText(link);button.textContent='Link copied'}
+    catch{window.prompt('Copy this link',link)}
+  };
   reader.showModal();reader.scrollTop=0;
 }
 $$('.case-link').forEach((b,i)=>b.onclick=()=>readStudy(i));
@@ -213,3 +222,25 @@ $$('.hero-row .pill').forEach(el=>{
   };
   el.onpointerleave=()=>gsap.to(el,{x:0,y:0,duration:.25,overwrite:true});
 });
+
+const homeTitle=document.title;
+function syncReader(){
+  const index=repos.slice(0,featured.length).findIndex(([slug])=>['#case-'+slug,'#note-'+slug].includes(location.hash));
+  if(index<0){
+    if(reader.open)reader.close();
+    return;
+  }
+  readStudy(index,location.hash.startsWith('#note-'));
+}
+reader.addEventListener('close',()=>{
+  document.title=homeTitle;
+  if(!/^#(case|note)-/.test(location.hash))return;
+  if(history.state?.reading)history.back();
+  else {
+    const section=location.hash.startsWith('#note-')?'#notes':'#project';
+    history.replaceState(null,'',section);
+    $(section).scrollIntoView({behavior:'instant'});
+  }
+});
+window.addEventListener('hashchange',syncReader);
+syncReader();
