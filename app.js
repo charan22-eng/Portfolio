@@ -1,0 +1,183 @@
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const pad = n => String(n).padStart(2,'0');
+const external = 'target="_blank" rel="noopener noreferrer"';
+const mobile = matchMedia('(max-width:760px)');
+const reducePref = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reducePref.matches;
+try { reduced = JSON.parse(localStorage.getItem('sc-motion')) ?? reduced; } catch {}
+gsap.registerPlugin(ScrollTrigger);
+
+$('#ribbons').innerHTML = stacks.map(row=>{
+  const strip = row.concat(row).map(name=>'<span>'+name+'</span>').join('');
+  return '<div class="ribbon"><div>'+strip+'</div><div aria-hidden="true">'+strip+'</div></div>';
+}).join('');
+$('#offerings').innerHTML=services.map(([title,items,desc],i)=>`
+  <div class="service"><h3><button aria-controls="s${i}" aria-expanded="false"><span>${pad(i+1)}</span><strong>${title}</strong><i aria-hidden="true">↘</i></button></h3>
+  <div class="expansion" id="s${i}" inert><div><div class="details">
+  <ul>${items.split(', ').map(t=>'<li>'+t+'</li>').join('')}</ul>
+  <div>${desc}<br><a href="#project">View projects ↗</a></div></div></div></div></div>`).join('');
+$$('.service button').forEach(btn=>btn.onclick=()=>{
+  const open=!btn.closest('.service').classList.contains('active');
+  $$('.service').forEach(row=>{
+    const active = open && row.contains(btn);
+    row.classList.toggle('active',active);
+    row.querySelector('button').setAttribute('aria-expanded',active);
+    row.querySelector('.expansion').inert=!active;
+  });
+  setTimeout(()=>ScrollTrigger.refresh(),480);
+});
+
+$('#work').innerHTML=featured.map(([title,label,url,art],i)=>{
+  const [slug,name,desc,tools]=repos[i];
+  return `<article class="project"><a class="picture pic${i}" href="${url}" ${external} aria-label="${name} — ${label}">${art}</a>
+    <div><span class="number">${pad(i+1)}</span><h3>${title}</h3><p>${desc}</p><small>${tools}</small>
+    <div class="actions"><a class="pill light" href="${url}" ${external}>${label} <span>↗</span></a>
+    <a class="pill" href="${github+slug}" ${external}>GitHub <span>↗</span></a></div></div></article>`;
+}).join('');
+
+const menu=$('#menu'),header=$('header');
+function toggleMenu(open){
+  header.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',open);
+  menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+  if(open&&!reduced) gsap.fromTo('#links a',{y:20,opacity:0},{y:0,opacity:1,stagger:.05,duration:.35,clearProps:'all'});
+}
+menu.onclick=()=>toggleMenu(!header.classList.contains('open'));
+mobile.addEventListener('change',()=>toggleMenu(false));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && header.classList.contains('open')){toggleMenu(false);menu.focus()}
+});
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const id=a.getAttribute('href'), target=$(id);
+  if(!target)return;
+  e.preventDefault();toggleMenu(false);
+  if(location.hash!==id) history.pushState(null,'',id);
+  target.scrollIntoView({behavior:reduced?'instant':'smooth'});
+  if(a.classList.contains('skip')){ target.tabIndex=-1;target.focus({preventScroll:true}); }
+}));
+const navLinks=$$('#links a');
+const sections=navLinks.map(link=>$(link.hash));
+function progress(){
+  const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  header.classList.toggle('scrolled',y>12);
+  $('#progress').style.transform='scaleX('+Math.min(1,Math.max(0,y/max))+')';
+  let index=sections.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.35);
+  if(y>=max-2)index=sections.length-1;
+  navLinks.forEach((link,i)=>{
+    if(i===index)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',progress,{passive:true});progress();
+
+const dialog=$('dialog'),search=$('input[type=search]');
+function filter(){
+  const terms=search.value.trim().toLowerCase().split(/\s+/);
+  const list=repos.filter(r=>terms.every(t=>r.join(' ').toLowerCase().includes(t)));
+  $('#index').innerHTML=list.map(([slug,name,desc,tools])=>`<a href="${github+slug}" ${external}><b>${name} ↗</b><span>${desc}</span><small>${tools}</small></a>`).join('');
+  $('#index').scrollTop=0;
+  $('#results').textContent=list.length?list.length+' of '+repos.length+' repositories':'No matches. Try a language, tool or project name.';
+}
+search.oninput=filter;
+$$('.all').forEach(b=>b.onclick=()=>{search.value='';filter();dialog.showModal();search.focus()});
+$('#close').onclick=()=>dialog.close();
+dialog.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();dialog.close()}
+};
+dialog.onclick=e=>{
+  const r=dialog.getBoundingClientRect();
+  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+};
+
+const track=$('#track'), tiles=repos.slice(4,10);
+track.innerHTML=tiles.map(([slug,name,desc],i)=>`<a class="tile" style="--h:${[224,170,282,198,26,325][i]};--radius:${['22%','50% 4%','34% 6%','50%','4% 50%','20%'][i]}" href="${github+slug}" ${external}>
+  <div class="art" aria-hidden="true"><strong>${['API','P2P','C11','RAG','ML','Aa'][i]}</strong></div>
+  <h3>${name} ↗</h3><p>${desc}</p></a>`).join('');
+$('#dots').innerHTML=tiles.map((r,i)=>'<button aria-label="Show '+r[1]+'"></button>').join('');
+const dots=$$('#dots button'),cards=$$('.tile');
+let selected=0;
+function stepWidth(){return cards[1].offsetLeft-cards[0].offsetLeft}
+function mark(){
+  selected=gsap.utils.clamp(0,tiles.length-1,Math.round(track.scrollLeft/stepWidth()));
+  cards.forEach((el,i)=>{el.classList.toggle('current',selected===i);dots[i].classList.toggle('on',selected===i)});
+  $('#count').textContent=(selected+1)+' / '+tiles.length;
+  $('#prev').disabled=selected===0;$('#next').disabled=selected===tiles.length-1;
+}
+function go(i){
+  track.scrollTo({left:i*stepWidth(),behavior:reduced?'instant':'smooth'});
+}
+dots.forEach((b,i)=>b.onclick=()=>go(i));
+$('#prev').onclick=()=>go(selected-1);$('#next').onclick=()=>go(selected+1);
+track.onkeydown=e=>{
+  if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();go(selected+(e.key==='ArrowRight'?1:-1));
+};
+track.addEventListener('scroll',mark,{passive:true});mark();
+const bio=$('.bio');
+const walker=document.createTreeWalker(bio,NodeFilter.SHOW_TEXT);
+const words=[];while(walker.nextNode())words.push(walker.currentNode);
+for(const node of words){
+  node.replaceWith(...node.data.split(/(\s+)/).map(t=>{
+    if(!t.trim())return t;
+    const word=document.createElement('span');word.textContent=t;return word;
+  }));
+}
+let effects;
+function setMotion(){
+  document.documentElement.classList.toggle('reduce',reduced);
+  $('#motion').textContent=reduced?'Enable motion':'Reduce motion';
+  effects?.revert();
+  if(!reduced) effects=gsap.context(()=>{
+    gsap.from('.bio span',{opacity:.18,stagger:.065,duration:.35,ease:'none',
+      scrollTrigger:{trigger:'.bio',start:'top 93%',end:'bottom 80%',scrub:.3}});
+    $$('.picture').forEach(pic=>{
+      gsap.timeline({scrollTrigger:{trigger:pic.closest('article'),start:'top 100%',end:'bottom top',scrub:.35}})
+        .fromTo(pic,{scale:.83,opacity:.4},{scale:1,opacity:1,duration:.3})
+        .to(pic,{opacity:.18,duration:.24},.76);
+    });
+    $$('.service,.heading,.contact-grid').forEach(el=>gsap.from(el,{y:25,opacity:0,duration:.58,scrollTrigger:{trigger:el,start:'top 97%',once:true}}));
+    const media=gsap.matchMedia();
+    media.add('(min-width: 1000px) and (min-height: 680px)',()=>{
+      let last=0;
+      ScrollTrigger.create({trigger:'#components',start:'center center',end:'+=110%',pin:true,anticipatePin:1,onUpdate:s=>{
+        const i=Math.round(s.progress*(tiles.length-1));
+        if(i!==last){last=i;go(i)}
+      }});
+    });
+  });
+  ScrollTrigger.refresh();progress();
+  window.dispatchEvent(new Event('motionchange'));
+}
+$('#motion').onclick=()=>{
+  reduced=!reduced;
+  try{localStorage.setItem('sc-motion',JSON.stringify(reduced))}catch{}
+  setMotion();
+};
+reducePref.addEventListener('change',e=>{reduced=e.matches;setMotion()});
+function fit(){
+  const h=$('h1');
+  const w=[...h.children].reduce((sum,el)=>sum+el.offsetWidth,0);
+  h.style.transform='scaleX('+(innerWidth*(mobile.matches ? .85 : .919)/w)+')';
+}
+fit();
+window.addEventListener('resize',()=>{fit();mark();progress()});
+document.fonts.ready.then(()=>{fit();ScrollTrigger.refresh()});
+setMotion();
+if(!reduced&&scrollY<20&&!location.hash){
+  const intro=document.createElement('div');
+  intro.className='name-flight';
+  intro.setAttribute('aria-hidden','true');
+  for(const character of 'CHARAN'){
+    const letter=document.createElement('span');
+    letter.className='metal';letter.textContent=character;intro.append(letter);
+  }
+  $('#home').append(intro);
+  const tl=gsap.timeline({defaults:{ease:'power4.out'},onComplete:()=>intro.remove()});
+  tl.from(intro.children,{yPercent:i=>i%2?145:-145,rotation:i=>i%2?-54:54,opacity:0,duration:.51,stagger:.035})
+    .to(intro.children,{yPercent:55,scale:.57,opacity:0,stagger:.022,duration:.27,ease:'power2.in'},.72)
+    .from('#portrait',{opacity:0,duration:.67},.8)
+    .from('h1 span',{xPercent:i=>i?85:-85,rotation:i=>i?16:-16,yPercent:35,opacity:0,duration:.87,stagger:.06},.89)
+    .from('.hero-row,header',{opacity:0,y:12,duration:.55,stagger:.07},1.04);
+  window.addEventListener('motionchange',()=>tl.progress(1),{once:true});
+}

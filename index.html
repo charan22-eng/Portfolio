@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060606">
+<title>Sri Charan Resmai — Software Engineer</title>
+<meta name="description" content="Backend systems, developer tools and applied AI by Sri Charan Resmai, an Information Technology student in Hyderabad. Explore projects, demos and source code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16'/%3E%3Ctext x='8' y='54' font-family='Arial' font-weight='900' font-size='42' fill='white'%3ESC%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/gsap.min.js"></script><script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="data.js"></script><script defer src="app.js"></script>
+<script defer src="portrait.js"></script><script defer src="play.js"></script>
+</head>
+<body>
+<a class="skip" href="#about">Skip animation</a>
+<header>
+<nav aria-label="Main">
+<a class="brand" href="#home">Sri Charan<span> Resmai</span></a>
+<button id="menu" aria-expanded="false" aria-label="Open menu" aria-controls="links"><i></i><i></i></button>
+<div id="links"><a href="#home" aria-current="location">Home</a><a href="#about">About</a><a href="#service">Service</a><a href="#project">Project</a><a href="#components">Archive</a><a href="#contact">Contact</a></div>
+</nav><div id="progress"></div>
+</header>
+<main>
+<section id="home">
+<canvas id="portrait" aria-label="Interactive black-and-white portrait of Sri Charan Resmai" role="img"></canvas>
+<div class="hero-type">
+<h1 aria-label="Portfolio"><span aria-hidden="true">PORT</span><span aria-hidden="true">FOLIO</span></h1>
+<div class="hero-row"><p><b>Software</b> <em>Engineer</em></p>
+<a class="hero-contact" href="#contact"><i aria-hidden="true">↙</i><em>Contact</em></a></div>
+</div>
+</section>
+<section id="about">
+<div class="wrap about-grid">
+<div><span class="label">About me</span><h2 class="metal">Intro</h2></div>
+<p class="bio">Hey, I’m <strong>Sri Charan Resmai.</strong> I study Information Technology at <strong>VNR VJIET</strong> in Hyderabad. I build backend systems, developer tools and applied AI applications. My favorite projects start with a question. Can we recover a month of logs after a parser bug? Which line in a field report justifies a schedule change? Can two pull requests safely merge? I like building tools that let people check the answers for themselves.</p>
+</div>
+<div class="stack"><div class="wrap label">The stack</div><div id="ribbons"></div></div>
+</section>
+<section id="service">
+<h2 class="wrap"><span class="metal">What I</span><br><span class="metal">can do</span></h2>
+<div id="offerings"></div>
+</section>
+<section id="project" class="wrap">
+<div class="heading"><h2><span class="metal">SELECTED</span> <em>work</em></h2>
+<div><p>Four projects covering log recovery, field scheduling, code review and access control. Each one includes the source and a way to check the results.</p>
+<button class="pill light all">All repositories <span>↗</span></button></div></div>
+<div id="work"></div>
+</section>
+<section id="components" aria-label="Repository archive">
+<div class="wrap shelf-layout">
+<div class="shelf-side"><div><div class="label">Project archive</div><h2>More from my GitHub.</h2>
+<p>Six experiments in networking, machine learning and language tools. Explore the full index to search all 21 repositories.</p></div>
+<div><button class="light all">Browse all 21 ↗</button><a href="#contact">Message me</a></div></div>
+<div class="shelf"><div id="track" tabindex="0" aria-label="More projects. Swipe or use arrow keys."></div>
+<div class="controls"><div id="dots"></div><span id="count"></span><button id="prev" aria-label="Previous project">←</button><button id="next" aria-label="Next project">→</button></div>
+</div></div>
+</section>
+<section id="play" aria-label="Playable headline">
+<div class="arena">
+<div class="playbar"><span>Clear the pixels.</span><span id="score" aria-live="polite">Ready</span></div>
+<canvas id="game" tabindex="0" aria-label="Ship code. Use the left and right arrows or drag to steer. Space to play or pause."></canvas>
+<div class="playbar"><small>Drag or use ← → to move</small><button id="launch">Play</button></div>
+</div>
+</section>
+<section id="contact">
+<div class="wrap contact-grid">
+<div><span class="status label">Open to internships</span><h2 class="metal">Get in touch</h2>
+<p>I’m looking for software engineering and forward-deployed engineering internships. Have a role or project in mind?</p>
+<div class="actions"><a class="pill light" href="mailto:resmaisricharan1@gmail.com">Send an email <span>↗</span></a><a class="pill" href="assets/Sri-Charan-Resmai.pdf" target="_blank" rel="noopener">Résumé <span>↗</span></a></div></div>
+<div class="contact-info">
+<div><span class="label">Email</span><a href="mailto:resmaisricharan1@gmail.com">resmaisricharan1@gmail.com</a></div>
+<div><span class="label">Education</span>B.Tech in IT · VNR VJIET</div>
+<div><span class="label">Based in</span>Hyderabad, India</div>
+<div><span class="label">Elsewhere</span><a href="https://github.com/charan22-eng" target="_blank" rel="noopener">GitHub ↗</a> &nbsp; <a href="https://www.linkedin.com/in/sri-charan-rao/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+</div></div>
+<footer><div class="wrap"><span>© 2026 Sri Charan Resmai</span><nav aria-label="Footer"><a href="#home">Home</a><a href="#about">About</a><a href="#service">Services</a><a href="#project">Projects</a><button id="motion">Reduce motion</button></nav></div></footer>
+</section>
+</main>
+<dialog aria-labelledby="archive-title"><div class="dialog-top"><h2 id="archive-title">Repositories</h2><button id="close" aria-label="Close repository index">×</button></div>
+<input type="search" aria-label="Search repositories" placeholder="Search projects or technologies" autofocus>
+<div id="results" role="status"></div><div id="index"></div></dialog>
+</body></html>

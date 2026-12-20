@@ -1,0 +1,10 @@
+{
+  "name": "sri-charan-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "node server.cjs",
+    "build": "node make-offline.cjs && node export.cjs",
+    "build:site": "node build-site.cjs",
+    "test": "node test.cjs"
+  }
+}
