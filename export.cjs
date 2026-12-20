@@ -17,7 +17,7 @@ let html=read('index.html')
      .replace('assets/pine.webp',uri('pine.webp','image/webp')).replace('assets/viaduct.webp',uri('viaduct.webp','image/webp'));
    scripts.push(body);return '';
  })
- .replace('href="assets/Sri-Charan-Resmai.pdf" target="_blank"','download="Sri-Charan-Resmai.pdf" href="'+uri('Sri-Charan-Resmai.pdf','application/pdf')+'"');
+ .replaceAll('href="assets/Sri-Charan-Resmai.pdf" target="_blank"','download="Sri-Charan-Resmai.pdf" href="'+uri('Sri-Charan-Resmai.pdf','application/pdf')+'"');
 scripts.unshift(read('assets/offline.js'));
 html=html.replace('</body>',()=>scripts.map(s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n')+'</body>');
 fs.writeFileSync('Sri-Charan-Portfolio.html',html);

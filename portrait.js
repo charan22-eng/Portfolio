@@ -16,9 +16,9 @@
     screen.width=width*ratio;screen.height=height*ratio;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const phone=mobile.matches && height>width;
-    const top=Math.max(85,height*(phone ? .31 : .094));
+    const top=Math.max(85,height*(phone ? .21 : .094));
     const bottom=$('h1').getBoundingClientRect().top-hero.getBoundingClientRect().top+$('h1').offsetHeight*.13;
-    const side=Math.min((bottom-top)/.56,width*1.59,height*1.14);
+    const side=Math.max(80,Math.min((bottom-top)/.56,width*1.59,height*1.14));
     const y0=bottom-side*.56;
     const grid=phone?130:175;
     const source=face.naturalWidth/grid;

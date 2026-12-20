@@ -43,3 +43,66 @@ const stacks = [
  ['Kafka','OpenSearch','Docker','Git','GitHub Actions','CI/CD','WebRTC','REST APIs'],
  ['Qdrant','scikit-learn','Sentence Transformers','Gemini','Ollama','RAG','OCR','Qwen']
 ];
+
+const studies = [
+  {
+    metric:'1,730,929 events reconciled',
+    flow:['Raw logs','Kafka','Archive','Replay','OpenSearch'],
+    built:'I kept the original bytes and pinned two parser releases to the same archived input. I compared event IDs and input hashes before looking at changes in the parsed fields.',
+    test:'Four workers admitted 1,923 events per second in a 15-minute benchmark. After the queues drained, every admitted event was present in both storage and search.',
+    limit:'Keeping raw logs costs storage. It makes recovery possible without asking the original source to resend data. Throughput fell short of 2,000 events per second and p95 search visibility was 5.18 seconds against a five-second goal.',
+    proof:'/blob/main/docs/validation.md',
+    title:'How to check a replay of 1.73 million events',
+    lead:'A parser fix can make yesterday’s logs look different. How do I know the difference came from the fix itself?',
+    paragraphs:[
+      'I start by freezing the input. Both parser versions receive the same archived bytes. Before comparing a single parsed field, I check that the event IDs and input hashes match. Otherwise a missing record could look like a change in parser behavior.',
+      'The other trap is counting too early. A worker can admit an event while the search index is still catching up. I let the queues drain before reconciling all 1,730,929 admissions. Skipped requests stay outside that count.',
+      'Completeness and speed answered different questions in this run. The counts matched, yet p95 visibility took 5.18 seconds. My next experiment would measure time spent waiting in each queue before tuning the batch size.'
+    ]
+  },
+  {
+    metric:'16 of 17 known matches recovered',
+    flow:['Field diary','Extract update','Match activity','Planner review','P6 export'],
+    built:'I mapped field observations to schedule activities and kept each source note attached. Planners can check uncertain suggestions and inspect the supporting evidence before export.',
+    test:'On 24 synthetic reports, SiteSync recovered 16 of 17 known links with zero incorrect recommendations. All seven ambiguous cases went to review.',
+    limit:'One known link was missed. A review queue protects the schedule from weak guesses, but it adds work for the planner. These results come from a small synthetic test.',
+    proof:'/blob/main/tests/test_p6_pilot.py',
+    title:'When a field report should go back to a planner',
+    lead:'“Testing started at 08:10” is a useful observation. On a schedule with dozens of testing activities, it is a risky instruction.',
+    paragraphs:[
+      'I separate extracting an observation from deciding where it belongs. The first step captures what happened and when. The second looks for evidence such as an activity ID, discipline and location. The original diary line stays available throughout.',
+      'When two activities still fit, I send the note to a planner. That makes an unresolved match visible and gives the reviewer something concrete to check.',
+      'In a 24-report synthetic fixture, all seven ambiguous cases reached review. I also missed one known link. I would investigate that miss before lowering the confidence threshold, because a broader rule could introduce wrong updates elsewhere.'
+    ]
+  },
+  {
+    metric:'Git merge checks · SQLite & PostgreSQL',
+    flow:['Pull requests','Pin revisions','Trial merge','Review'],
+    built:'I used trial Git merges to differentiate file overlap from reproducible conflicts. I invalidated comparisons when a peer revision changed or closed.',
+    test:'The test suite exercises the workflow with database checks for SQLite and PostgreSQL. The review interface keeps file overlap distinct from a conflict reproduced by Git.',
+    limit:'Trial merges take more work than comparing filenames. A clean textual merge can still change behavior, so tests and code review remain necessary.',
+    proof:'#verification',
+    title:'Why two edits to the same file can merge cleanly',
+    lead:'Two pull requests touch the same file. That is a useful reason to look closer, but it tells me very little about whether Git can merge them.',
+    paragraphs:[
+      'Imagine one branch changes a validation rule near the top of a file and the other fixes a label at the bottom. A filename comparison flags both. A trial merge lets Git test the actual edits against their shared history.',
+      'I tie each result to the revisions that produced it. If a peer branch moves, a cached comparison can mislead the reviewer. Invalidating the affected result keeps the rest of the review useful.',
+      'Even a clean merge has a limit. A new validation rule could reject a value that another branch now sends. Only a behavioral test or a careful review can catch that interaction.'
+    ]
+  },
+  {
+    metric:'36 signed requests · 3 tenants',
+    flow:['Signed request','Tenant scope','Qdrant','Access check','Generator'],
+    built:'I scoped retrieval to signed tenant, user and role claims. I checked access before passing text to the generator and tested the returned IDs and generator input separately.',
+    test:'Across 36 signed requests to a synthetic collection, no unauthorized passage reached the simulated generator. Six empty permission cases skipped generation.',
+    limit:'Identical embeddings isolate permission behavior. This fixture cannot establish answer quality, relevance or production security.',
+    proof:'#readme',
+    title:'Why I check the text sent to a RAG model',
+    lead:'A response can show only allowed citations while the model has already seen a restricted passage. Checking the response alone misses that failure.',
+    paragraphs:[
+      'I built a fixture with 15 synthetic passages and identical embeddings. That removes semantic similarity as a convenient explanation for why a particular passage was absent. Access rules have to do the work.',
+      'For each signed request I inspect two outputs. The client should receive only permitted IDs, and the simulated generator should see only permitted text. When there is no authorized context, the safest behavior in this test is to skip generation.',
+      'All 36 requests passed those checks. A separate retrieval evaluation would need varied embeddings, relevant documents and real questions. This test answers only the access question.'
+    ]
+  }
+];

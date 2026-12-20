@@ -206,3 +206,84 @@ dialog{padding:18px}.dialog-top h2{font-size:28px}
 }
 @media(max-height:530px) and (orientation:landscape){#home{min-height:460px}.hero-type{bottom:4%}h1{font-size:128px}.hero-row{padding:0;display:flex}.hero-contact{margin:0}}
 @media(orientation:portrait){#portrait{mask-image:linear-gradient(#000 67%,#0004 87%,#0001)}}
+
+/* Portfolio typography and reading views */
+:root{--paper:#f5f5f5;--mint:#64ffda}
+#progress,.status:before{background:var(--mint)}
+.availability{position:absolute;top:19%;left:4%;font-size:13px;color:#b9bec4}
+.availability .status{color:var(--mint);background:none;padding:0;margin-bottom:6px;letter-spacing:.12em}
+.hero-type{bottom:5%}
+h1{font-size:min(9.6vw,17svh);column-gap:.21em;line-height:1.06}
+h1 span{letter-spacing:-.06em}
+.hero-row{width:91%;margin-top:18px;pointer-events:auto}
+.hero-row small{display:block;font-size:clamp(13px,1.15vw,19px);margin-top:9px;color:#d1d3d6}
+.hero-row .actions{margin:0}
+.hero-row .light,.case-link{background:var(--mint);color:#07251d}
+.hero-row .pill{font-size:14px;padding-inline:19px}
+#project{padding-bottom:0}
+.project{scroll-margin-top:calc(var(--nav) + 26px)}
+.project .number,.journal small,.journal a:hover,.journal button:hover,.dialog-top .label{color:var(--mint)}
+.project .number,.journal small,#story small{font:500 13px/1.5 ui-monospace,monospace;letter-spacing:0}
+.project .pill{padding-inline:18px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:40px 0;border-block:1px solid var(--edge)}
+.stats strong{font-size:clamp(48px,6vw,100px);line-height:1.15;font-weight:540;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.stats span{display:block;color:#bfc3c9;max-width:32ch;margin-top:10px}
+.journal{padding-block:6vw}
+.journal h2{font-size:clamp(38px,5vw,90px);letter-spacing:-.055em;line-height:1.1;margin-bottom:42px}
+.journal em{font:italic 1.04em Georgia;color:#ccced4}
+.entry{display:grid;grid-template-columns:28% 1fr;text-align:left;width:100%;padding:30px 0;border-top:1px solid var(--edge);align-items:baseline;transition:color .25s}
+.entry h3,.entry span{font-size:clamp(22px,2.1vw,38px);font-weight:500;letter-spacing:-.035em;line-height:1.25}
+.entry p,#story p{max-width:68ch;color:#bec3ca;line-height:1.7;margin-top:12px}
+#notes .label{margin-bottom:22px}
+#notes h2{margin-top:7vw}
+.bonus{border-block:1px solid var(--edge);margin-block:34px}
+.bonus summary{cursor:pointer;padding:22px 0;font-weight:550}
+.bonus summary::marker{color:var(--mint)}
+#reader{overflow:auto;overscroll-behavior:contain;padding:0;background:#101112}
+#reader .dialog-top{position:sticky;top:0;background:#101112f7;padding:12px 6%;border-bottom:1px solid var(--edge);z-index:1}
+#dismiss{font-size:28px;width:42px;height:42px}
+#story{padding:5% 6% 8%}
+#story h2{font-size:clamp(30px,4vw,50px);line-height:1.05;letter-spacing:-.045em;margin-bottom:14px}
+#story h3{margin:28px 0 0}
+#story small{color:var(--mint)}
+.flow{list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 0;margin:24px 0;border-block:1px solid var(--edge);font:13px/1.7 monospace}
+.flow li:not(:last-child):after{content:' →';color:var(--mint)}
+html:not(.reduce) #reader[open] li{animation:stepIn .38s both}
+.flow li:nth-child(2){animation-delay:.1s!important}.flow li:nth-child(3){animation-delay:.2s!important}.flow li:nth-child(4){animation-delay:.3s!important}.flow li:nth-child(5){animation-delay:.4s!important}
+@keyframes stepIn{from{opacity:0;transform:translateX(-8px)}}
+@media(max-width:1000px){
+.hero-row .pill,.project .pill{padding-inline:13px;font-size:13px}
+.hero-row .actions,.project .actions{gap:7px}
+.availability{top:13%}
+}
+@media(max-width:760px){
+#home{min-height:630px}
+.availability{top:14%;left:0;width:100%;text-align:center;font-size:12px}
+.availability .status{margin:0 auto 3px}
+.hero-type{bottom:6%}
+h1{font-size:9.9vw}
+.hero-row{display:block;text-align:center;padding:0;margin:15px auto 0;width:96%}
+.hero-row p{font-size:24px}
+.hero-row small{font-size:12px}
+.hero-row .actions{margin-top:18px;justify-content:center}
+.hero-row .pill{padding-inline:10px;min-height:42px;font-size:12px}
+.stats{grid-template-columns:1fr;gap:20px;padding:24px 0}
+.stats div{display:grid;grid-template-columns:38% 1fr;align-items:center}
+.stats strong{font-size:40px}
+.stats span{margin:0;font-size:14px}
+.journal{padding-block:52px}
+.entry{grid-template-columns:1fr;gap:10px;padding:22px 0}
+.journal h2{margin-bottom:26px}
+#notes h2{margin-top:54px}
+#story p,.entry p{font-size:15px}
+#story .pill{padding-inline:12px}
+#service h2{font-size:8vw}
+}
+@media(max-width:360px){.hero-row .pill{font-size:11px;padding-inline:8px}}
+
+@media(max-width:760px){
+  h1{display:block;text-align:center;font-size:min(15.6vw,10.7svh);line-height:.98}
+  h1 span{padding-right:.05em}
+  .hero-type{background:linear-gradient(transparent,#050505bd 55%,#05050500);padding-bottom:12px}
+  .hero-row{margin-top:20px}
+}

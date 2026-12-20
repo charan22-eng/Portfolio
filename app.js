@@ -16,7 +16,7 @@ $('#offerings').innerHTML=services.map(([title,items,desc],i)=>`
   <div class="service"><h3><button aria-controls="s${i}" aria-expanded="false"><span>${pad(i+1)}</span><strong>${title}</strong><i aria-hidden="true">↘</i></button></h3>
   <div class="expansion" id="s${i}" inert><div><div class="details">
   <ul>${items.split(', ').map(t=>'<li>'+t+'</li>').join('')}</ul>
-  <div>${desc}<br><a href="#project">View projects ↗</a></div></div></div></div></div>`).join('');
+  <div>${desc}<br><a href="#work-${[1,0,3,2,0,1][i]}">View ${repos[[1,0,3,2,0,1][i]][1]} ↗</a></div></div></div></div></div>`).join('');
 $$('.service button').forEach(btn=>btn.onclick=()=>{
   const open=!btn.closest('.service').classList.contains('active');
   $$('.service').forEach(row=>{
@@ -30,9 +30,9 @@ $$('.service button').forEach(btn=>btn.onclick=()=>{
 
 $('#work').innerHTML=featured.map(([title,label,url,art],i)=>{
   const [slug,name,desc,tools]=repos[i];
-  return `<article class="project"><a class="picture pic${i}" href="${url}" ${external} aria-label="${name} — ${label}">${art}</a>
-    <div><span class="number">${pad(i+1)}</span><h3>${title}</h3><p>${desc}</p><small>${tools}</small>
-    <div class="actions"><a class="pill light" href="${url}" ${external}>${label} <span>↗</span></a>
+  return `<article class="project" id="work-${i}"><a class="picture pic${i}" href="${url}" ${external} aria-label="${name} — ${label}">${art}</a>
+    <div><span class="number">${studies[i].metric}</span><h3>${title}</h3><p>${desc}</p><small>${tools}</small>
+    <div class="actions"><button class="pill light case-link">Case study</button><a class="pill" href="${url}" ${external}>${label} <span>↗</span></a>
     <a class="pill" href="${github+slug}" ${external}>GitHub <span>↗</span></a></div></div></article>`;
 }).join('');
 
@@ -137,14 +137,6 @@ function setMotion(){
         .to(pic,{opacity:.18,duration:.24},.76);
     });
     $$('.service,.heading,.contact-grid').forEach(el=>gsap.from(el,{y:25,opacity:0,duration:.58,scrollTrigger:{trigger:el,start:'top 97%',once:true}}));
-    const media=gsap.matchMedia();
-    media.add('(min-width: 1000px) and (min-height: 680px)',()=>{
-      let last=0;
-      ScrollTrigger.create({trigger:'#components',start:'center center',end:'+=110%',pin:true,anticipatePin:1,onUpdate:s=>{
-        const i=Math.round(s.progress*(tiles.length-1));
-        if(i!==last){last=i;go(i)}
-      }});
-    });
   });
   ScrollTrigger.refresh();progress();
   window.dispatchEvent(new Event('motionchange'));
@@ -157,8 +149,9 @@ $('#motion').onclick=()=>{
 reducePref.addEventListener('change',e=>{reduced=e.matches;setMotion()});
 function fit(){
   const h=$('h1');
-  const w=[...h.children].reduce((sum,el)=>sum+el.offsetWidth,0);
-  h.style.transform='scaleX('+(innerWidth*(mobile.matches ? .85 : .919)/w)+')';
+  if(mobile.matches){h.style.transform='none';return}
+  const w=[...h.children].reduce((sum,el)=>sum+el.offsetWidth,parseFloat(getComputedStyle(h).columnGap)||0);
+  h.style.transform='scaleX('+(innerWidth*(mobile.matches ? .91 : .922)/w)+')';
 }
 fit();
 window.addEventListener('resize',()=>{fit();mark();progress()});
@@ -181,3 +174,42 @@ if(!reduced&&scrollY<20&&!location.hash){
     .from('.hero-row,header',{opacity:0,y:12,duration:.55,stagger:.07},1.04);
   window.addEventListener('motionchange',()=>tl.progress(1),{once:true});
 }
+
+const reader=$('#reader');
+$('#dismiss').onclick=()=>reader.close();
+reader.onclick=e=>{if(e.target===reader && (e.clientX<reader.getBoundingClientRect().left || e.clientX>reader.getBoundingClientRect().right || e.clientY<reader.getBoundingClientRect().top || e.clientY>reader.getBoundingClientRect().bottom))reader.close()};
+function readStudy(i,note=false){
+  const study=studies[i], [slug,name,desc,tools]=repos[i];
+  const [,action,url]=featured[i];
+  $('#kind').textContent=note?'Engineering notes':'Case study';
+  $('#story').innerHTML=`<h2 id="reader-title">${note?study.title:name}</h2>
+    <small>${tools}</small>
+    <p>${note?study.lead:desc}</p>
+    <ol class="flow">${study.flow.map(step=>'<li>'+step+'</li>').join('')}</ol>
+    ${note?study.paragraphs.map(p=>'<p>'+p+'</p>').join(''):`
+      <h3>What I built</h3><p>${study.built}</p>
+      <h3>What the tests showed</h3><p>${study.test}</p>
+      <h3>Trade-off</h3><p>${study.limit}</p>`}
+    <div class="actions"><a class="pill light" href="${github+slug+study.proof}" ${external}>View evidence ↗</a>
+    <a class="pill" href="${url}" ${external}>${action} ↗</a></div>`;
+  reader.showModal();reader.scrollTop=0;
+}
+$$('.case-link').forEach((b,i)=>b.onclick=()=>readStudy(i));
+$('#articles').innerHTML=studies.map((s,i)=>`<button class="entry"><small>${repos[i][1]}</small><span>${s.title} ↗</span></button>`).join('');
+$$('#articles button').forEach((b,i)=>b.onclick=()=>readStudy(i,true));
+const statsObserver=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){
+    const el=e.target, value=el.textContent;
+    statsObserver.unobserve(el);
+    if(!reduced)gsap.fromTo(el,{textContent:0},{textContent:Number(value),duration:1.1,snap:{textContent:value.includes('.') ? .01 : 1},onComplete:()=>el.textContent=value});
+  }
+});
+$$('.stats strong').forEach(el=>statsObserver.observe(el));
+$$('.hero-row .pill').forEach(el=>{
+  el.onpointermove=e=>{
+    if(reduced||e.pointerType!=='mouse')return;
+    const r=el.getBoundingClientRect();
+    gsap.to(el,{x:(e.clientX-r.left-r.width/2)*.1,y:(e.clientY-r.top-r.height/2)*.16,duration:.22,overwrite:true});
+  };
+  el.onpointerleave=()=>gsap.to(el,{x:0,y:0,duration:.25,overwrite:true});
+});

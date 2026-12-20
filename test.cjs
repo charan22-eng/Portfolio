@@ -34,15 +34,19 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await position('#service');await p.locator('.service button').first().click();await still('service');
  await p.locator('.service button').first().click();await p.waitForTimeout(540);
  await position('#project');await still('work');
+ for(const sel of ['.case-link','#articles button']){
+   await p.locator(sel).first().click();assert(await p.locator('#reader').isVisible());
+   await p.keyboard.press('Escape');assert(!await p.locator('#reader').isVisible());
+ }
  await p.locator('.all').first().click();
  assert.equal(await p.locator('#index a').count(),21);
  await p.locator('input').fill('kafka');assert.equal(await p.locator('#index a').count(),2);
  await p.locator('input').fill('~~~~');assert.equal(await p.locator('#index a').count(),0);
- await p.keyboard.press('Escape');assert(!await p.locator('dialog').isVisible());
+ await p.keyboard.press('Escape');assert(!await p.locator('dialog').first().isVisible());
  await position('#components');await still('shelf');
  await p.locator('#next').click();await p.waitForTimeout(570);
  assert.equal(await p.locator('#count').innerText(),'2 / 6');
- await position('#play');await still('game');
+ await p.locator('.bonus summary').click();await position('#play');await still('game');
  await p.locator('#launch').click();await p.waitForTimeout(170);await p.keyboard.press('Space');
  assert.match(await p.locator('#score').innerText(),/Paused/);
  await position('#contact');await still('contact');

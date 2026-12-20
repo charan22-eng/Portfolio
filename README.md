@@ -6,7 +6,7 @@ Run `npm run build` before opening index.html directly in a modern browser, or u
 
 With Node.js installed, run `npm run dev` and open http://127.0.0.1:4173. No dependency installation is required to run or build the site.
 
-- Edit the featured work, repository index, skills and services in data.js.
+- Edit the featured work, case studies, engineering notes, repository index and skills in data.js.
 - Update the introduction, contact information, résumé link and navigation in index.html.
 - The portrait is in assets/portrait.png. Use a square headshot on black with the chin near the vertical midpoint.
 - Run `npm run build` after changes to regenerate the local portrait fallback and the self-contained Sri-Charan-Portfolio.html. For hosting, the single HTML file can be renamed to index.html in a separate publish directory.
@@ -14,7 +14,7 @@ With Node.js installed, run `npm run dev` and open http://127.0.0.1:4173. No dep
 
 ## Deployment
 
-`npm run build:site` copies the production website into `dist/`. Import this repository into Vercel; `vercel.json` configures the build and output directory without installing dependencies. The repository can remain private while the production portfolio is public.
+`npm run build:site` copies the production website into `dist/`. Import this repository into Vercel; `vercel.json` configures the build and output directory without installing dependencies. The production branch is `main`. The generated standalone HTML and local screenshots stay out of version control.
 
 ## Credits and content
 
