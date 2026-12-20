@@ -14,6 +14,8 @@ With Node.js installed, run `npm run dev` and open http://127.0.0.1:4173. No dep
 
 ## Deployment
 
+Vercel builds [the live portfolio](https://sri-charan-resmai.vercel.app/) from the GitHub repository charan22-eng/Portfolio via the sri-charan-resmai project.
+
 `npm run build:site` copies the production website into `dist/`. Import this repository into Vercel; `vercel.json` configures the build and output directory without installing dependencies. The production branch is `main`. The generated standalone HTML and local screenshots stay out of version control.
 
 ## Credits and content
