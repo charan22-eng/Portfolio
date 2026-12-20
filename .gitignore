@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+qa-*.jpg
+/assets/offline.js
+/Sri-Charan-Portfolio.html
+/Sri-Charan-Portfolio.zip
